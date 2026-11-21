@@ -8,6 +8,8 @@ let entries = [];     // çözülmüş liste (yalnızca bellekte)
 let shown = [];       // aramaya göre görünen kayıtlar
 let selIdx = -1;      // klavyeyle seçili satır (Enter = Bağlan)
 let editingId = null;
+const vdNormal = vdSecici($("fVd"));
+const vdIhtisas = vdSecici($("fIhtisasVd"), { ihtisasOnce: true });
 
 // ---------- Görünüm yönetimi ----------
 function show(view) {
@@ -214,7 +216,7 @@ function openMenu(btn, e) {
     document.createElement("hr"),
     menuItem("del", "Sil", async (b, label) => {
       if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; label.textContent = "Emin misiniz? Sil"; return; }
-      entries = entries.filter((x) => x.id !== e.id);
+      entries = (await loadEntries(key)).filter((x) => x.id !== e.id);
       await saveEntries(key, entries); renderList(); toast("Mükellef silindi");
     }, "danger")
   );
@@ -239,11 +241,14 @@ document.addEventListener("keydown", (ev) => {
 $("list").addEventListener("scroll", closeMenu);
 
 // ---------- Ekle / Düzenle ----------
-function openForm(e = null) {
+async function openForm(e = null) {
+  // Popup açıkken başka sayfa (İadem Nerede'de "Kasaya kaydet") kaydı değiştirmiş olabilir: güncelini oku.
+  if (e) { entries = await loadEntries(key); e = entries.find((x) => x.id === e.id) || e; }
   editingId = e ? e.id : null;
   $("formTitle").textContent = e ? "Mükellefi düzenle" : "Yeni mükellef";
   $("fName").value = e?.name || ""; $("fVkn").value = e?.vkn || "";
   $("fUser").value = e?.userid || ""; $("fPass").value = e?.sifre || ""; $("fNote").value = e?.note || "";
+  vdNormal.ayarla(e?.vd || ""); vdIhtisas.ayarla(e?.ihtisasVd || "");
   $("fPass").type = "password"; $("formErr").textContent = "";
   show("viewForm"); $("fName").focus();
 }
@@ -253,10 +258,13 @@ $("togglePw").addEventListener("click", () => { const f = $("fPass"); f.type = f
 
 $("entryForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
+  if (!vdNormal.gecerli() || !vdIhtisas.gecerli()) return ($("formErr").textContent = "Vergi dairesini listeden seçin (ya da alanı boş bırakın).");
   const { item, errors } = normalizeEntry({
-    name: $("fName").value, vkn: $("fVkn").value, userid: $("fUser").value, sifre: $("fPass").value, note: $("fNote").value
+    name: $("fName").value, vkn: $("fVkn").value, userid: $("fUser").value, sifre: $("fPass").value, note: $("fNote").value,
+    vd: vdNormal.kod(), ihtisasVd: vdIhtisas.kod()
   });
   if (errors.length) return ($("formErr").textContent = errors.some((x) => x.startsWith("Boş")) ? "Yıldızlı alanlar zorunludur." : errors[0] + ".");
+  entries = await loadEntries(key); // bu arada başka sayfa (ör. İadem Nerede'de "Kasaya kaydet") yazmış olabilir
   const dup = entries.find((x) => x.userid === item.userid && x.id !== editingId);
   if (dup) return ($("formErr").textContent = `Bu kullanıcı kodu zaten kasada: ${dup.name}`);
   if (editingId) {

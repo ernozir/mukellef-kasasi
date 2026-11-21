@@ -28,6 +28,19 @@ function ivdOturumYok(baslik, aciklama) {
   u.classList.remove("hidden");
   $("ivdBeyanname").disabled = true;
   $("ivdBeyAlt").textContent = "Oturum açılınca kullanılabilir";
+  $("ivdIade").disabled = true;
+  $("ivdIadeAlt").textContent = "Oturum açılınca kullanılabilir";
+}
+
+// Açık (bu sekmeye bağlı) bir işlem sayfası varsa ona geçer, yoksa yenisini açar.
+async function sayfaAc(dosya, tab, acik) {
+  if (acik?.sayfa != null) {
+    await chrome.tabs.update(acik.sayfa, { active: true });
+    if (acik.pencere != null) await chrome.windows.update(acik.pencere, { focused: true });
+  } else {
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`${dosya}?sekme=${tab.id}`) });
+  }
+  window.close();
 }
 
 // IVD sekmesindeyse ekranı gösterir ve true döner; değilse false (kasa ekranı açılır).
@@ -35,16 +48,9 @@ async function ivdEkrani() {
   const tab = await ivdSekmesi();
   if (!tab) return false;
   show("viewIvd");
-  let acikSayfa = null; // bu sekmeye bağlanan, zaten açık beyanname sayfası
-  $("ivdBeyanname").onclick = async () => {
-    if (acikSayfa?.sayfa != null) {
-      await chrome.tabs.update(acikSayfa.sayfa, { active: true });
-      if (acikSayfa.pencere != null) await chrome.windows.update(acikSayfa.pencere, { focused: true });
-    } else {
-      await chrome.tabs.create({ url: chrome.runtime.getURL(`beyanname.html?sekme=${tab.id}`) });
-    }
-    window.close();
-  };
+  let acikSayfa = null, acikIade = null; // bu sekmeye bağlanan, zaten açık beyanname / iade sayfası
+  $("ivdBeyanname").onclick = () => sayfaAc("beyanname.html", tab, acikSayfa);
+  $("ivdIade").onclick = () => sayfaAc("iade.html", tab, acikIade);
 
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["ivd.js"] });
@@ -60,9 +66,10 @@ async function ivdEkrani() {
     return true;
   }
 
-  // Bağlantısı kopmuş bir beyanname sayfası açıksa bu sekmeye bağlansın; kaldığı yerden devam eder.
-  acikSayfa = await chrome.runtime.sendMessage({ tip: "ivdHazir", sekme: tab.id }).catch(() => null);
-  if (!acikSayfa?.kabul) acikSayfa = null;
+  // Bağlantısı kopmuş bir beyanname / iade sayfası açıksa bu sekmeye bağlansın; kaldığı yerden devam eder.
+  // Her sayfa türü yalnızca kendi mesajını yanıtlar (tek mesajı ilk yanıtlayan alırdı).
+  [acikSayfa, acikIade] = await Promise.all(["beyanname", "iade"].map((sayfa) =>
+    chrome.runtime.sendMessage({ tip: "ivdHazir", sayfa, sekme: tab.id }).then((c) => (c?.kabul ? c : null)).catch(() => null)));
 
   const vkn = durum.vkn || "";
   $("ivdAv").textContent = ivdKimlikHarfleri(durum.unvan || "");
@@ -72,5 +79,6 @@ async function ivdEkrani() {
     ? `${vkn.length === 11 ? "TCKN" : "VKN"} ${vkn} · bu sekmede açık`
     : "Bu sekmede açık · VKN'yi beyanname sayfasında yazabilirsiniz";
   if (acikSayfa) $("ivdBeyAlt").textContent = "Açık beyanname sayfası bu sekmeye bağlandı";
+  if (acikIade) $("ivdIadeAlt").textContent = "Açık İadem Nerede sayfası bu sekmeye bağlandı";
   return true;
 }

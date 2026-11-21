@@ -209,9 +209,13 @@ const HEADER_WORDS = [ // sıra önemli: "kullanıcı şifresi" önce şifre say
   ["userid", ["kullanici kodu", "kullanici kod", "kullanici adi", "kullanici", "kod"]],
   ["vkn", ["vkn", "tckn", "vergi no", "vergi kimlik", "vergi numarasi", "tc kimlik", "tc no", "kimlik no"]],
   ["name", ["unvan", "unvani", "ad soyad", "adi soyadi", "mukellef", "firma", "isim"]],
-  ["note", ["not", "notlar", "aciklama"]]
+  ["note", ["not", "notlar", "aciklama"]],
+  // "İhtisas Vergi Dairesi" önce: içinde "vergi dairesi" de geçiyor
+  ["ihtisasVd", ["ihtisas vergi dairesi", "ihtisas vd", "ihtisas"]],
+  ["vd", ["vergi dairesi", "vergi dairesi kodu", "vd", "vd kodu", "bagli vergi dairesi"]]
 ];
-const FIELD_LABELS = { name: "Unvan / Ad Soyad", vkn: "VKN / TCKN", userid: "Kullanıcı Kodu", sifre: "Şifre", note: "Not" };
+const FIELD_LABELS = { name: "Unvan / Ad Soyad", vkn: "VKN / TCKN", userid: "Kullanıcı Kodu", sifre: "Şifre", note: "Not",
+  vd: "Vergi Dairesi", ihtisasVd: "İhtisas Vergi Dairesi" };
 
 function matchField(header) {
   const h = " " + norm(header) + " ";

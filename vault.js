@@ -2,7 +2,8 @@
 // Açılır pencere (popup) ve Aktarım sayfası bu dosyayı ortak kullanır.
 // chrome.storage.local   → yalnızca ŞİFRELİ kasa: { v, salt, iter, iv, ct }
 // chrome.storage.session → kilit açıkken anahtar (bellekte; tarayıcı kapanınca silinir)
-// Çözülmüş kayıt: { id, name, vkn, userid, sifre, note, createdAt }
+// Çözülmüş kayıt: { id, name, vkn, userid, sifre, note, vd, ihtisasVd, createdAt }
+//   vd / ihtisasVd: 6 haneli vergi dairesi kodu ya da "" (v1.3; eski kayıtlarda alan yok = boş).
 
 const AUTO_LOCK_MS = 10 * 60 * 1000; // 10 dk işlem yapılmazsa kilitlenir
 const MIN_MASTER_LEN = 8;
@@ -97,16 +98,33 @@ function isValidTckn(v) {
   return d.slice(0, 10).reduce((a, b) => a + b, 0) % 10 === d[10];
 }
 
+// Vergi dairesi: 6 haneli kod, "6280" gibi kısaltılmış kod ya da ad (Excel'den) → { kod, uyari }.
+// Liste (vergi-daireleri.js) yüklü değilse yalnızca 6 haneli kod kabul edilir.
+function vdCoz(deger, etiket) {
+  const s = String(deger ?? "").trim();
+  if (!s) return { kod: "" };
+  if (/^\d{6}$/.test(s)) return { kod: s }; // listede olmayan (yeni açılmış) daire de kabul edilir
+  const V = typeof VergiDaireleri !== "undefined" ? VergiDaireleri : null;
+  const kod = V ? V.cozumle(s) : (/^\d{6}$/.test(s) ? s : null);
+  if (kod) return { kod };
+  const ayni = V && !/\d/.test(s) && V.ara(s, { limit: 3 }).length > 1;
+  return { kod: "", uyari: `${etiket} tanınmadı ("${s.slice(0, 40)}")${ayni ? "; aynı adlı birden çok daire var, kodunu yazın" : ""}. Boş bırakıldı.` };
+}
+
 // Ham bilgiyi temizler ve denetler → { item, errors[], warnings[] }
 function normalizeEntry(raw) {
+  const errors = [], warnings = [];
+  const vd = vdCoz(raw.vd, "Vergi dairesi"), ihtisasVd = vdCoz(raw.ihtisasVd, "İhtisas vergi dairesi");
+  for (const x of [vd, ihtisasVd]) if (x.uyari) warnings.push(x.uyari);
   const item = {
     name: String(raw.name ?? "").trim(),
     vkn: String(raw.vkn ?? "").replace(/\s+/g, ""),
     userid: String(raw.userid ?? "").trim(),
     sifre: String(raw.sifre ?? ""),
-    note: String(raw.note ?? "").trim()
+    note: String(raw.note ?? "").trim(),
+    vd: vd.kod,
+    ihtisasVd: ihtisasVd.kod
   };
-  const errors = [], warnings = [];
   const missing = [];
   if (!item.name) missing.push("unvan");
   if (!item.userid) missing.push("kullanıcı kodu");
@@ -146,6 +164,8 @@ function planMerge(existing, incoming) {
     if (item.vkn && item.vkn !== (ex.vkn || "")) diff.push("VKN/TCKN");
     if (item.sifre !== ex.sifre) diff.push("şifre");
     if (item.note && item.note !== (ex.note || "")) diff.push("not");
+    if (item.vd && item.vd !== (ex.vd || "")) diff.push("vergi dairesi");
+    if (item.ihtisasVd && item.ihtisasVd !== (ex.ihtisasVd || "")) diff.push("ihtisas VD");
     return { n, item, status: diff.length ? "update" : "same", errors, warnings, diff, targetId: ex.id };
   });
 }
@@ -154,19 +174,23 @@ function applyMerge(existing, rows, allowUpdate) {
   const entries = existing.slice();
   let added = 0, updated = 0;
   for (const r of rows) {
-    const { name, vkn, userid, sifre, note } = r.item;
+    const { name, vkn, userid, sifre, note, vd, ihtisasVd } = r.item;
     if (r.status === "new") {
-      entries.push({ id: crypto.randomUUID(), name, vkn, userid, sifre, note, createdAt: r.item.createdAt || Date.now() });
+      entries.push({ id: crypto.randomUUID(), name, vkn, userid, sifre, note, vd, ihtisasVd, createdAt: r.item.createdAt || Date.now() });
       added++;
     } else if (r.status === "update" && allowUpdate) {
       const i = entries.findIndex((e) => e.id === r.targetId);
       if (i < 0) continue;
-      entries[i] = { ...entries[i], name, sifre, ...(vkn ? { vkn } : {}), ...(note ? { note } : {}) };
+      entries[i] = { ...entries[i], name, sifre, ...(vkn ? { vkn } : {}), ...(note ? { note } : {}),
+        ...(vd ? { vd } : {}), ...(ihtisasVd ? { ihtisasVd } : {}) };
       updated++;
     }
   }
   return { entries, added, updated };
 }
+
+// İade sorgusunda kullanılacak vergi dairesi: ihtisas VD doluysa o, yoksa normal VD.
+function sorguVd(e) { return (e && (e.ihtisasVd || e.vd)) || ""; }
 
 // ---------- Görünüm yardımcıları ----------
 function maskUser(u) { return u.length <= 4 ? u : u.slice(0, 4) + "•".repeat(Math.min(6, u.length - 4)); }

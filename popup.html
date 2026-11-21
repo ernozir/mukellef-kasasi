@@ -45,8 +45,13 @@
       <span class="meta"><b>Beyannameler</b><small id="ivdBeyAlt">Listele, görüntüle, toplu indir (ZIP)</small></span>
       <svg class="op-go" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <button type="button" id="ivdIade" class="op">
+      <span class="op-ic iade"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="meta"><b>İadem Nerede</b><small id="ivdIadeAlt">Tüm iade dosyaları, aşamalar ve süreler</small></span>
+      <svg class="op-go" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <div class="pfoot">
-      <span>Beyannameler yeni sekmede açılır.</span>
+      <span>İşlemler yeni sekmede açılır.</span>
       <button type="button" id="kasayaDon" class="link inline">‹ Kasaya dön</button>
     </div>
   </section>
@@ -119,6 +124,12 @@
           </button>
         </div>
       </label>
+      <div class="vdgrup">
+        <div class="gt">Vergi dairesi <small>· İadem Nerede sorgusu için, isteğe bağlı</small></div>
+        <label>Vergi dairesi<div><input id="fVd" maxlength="80" placeholder="Ad, il ya da kod yazın"></div></label>
+        <label>İhtisas vergi dairesi (varsa)<div><input id="fIhtisasVd" maxlength="80" placeholder="Örn. Anadolu İhtisas"></div></label>
+        <div class="vdnot">Sorguda ihtisas VD doluysa o, boşsa normal VD kullanılır.</div>
+      </div>
       <label>Not<input id="fNote" maxlength="120" placeholder="Örn. KDV iadesi takipte"></label>
       <div id="formErr" class="err"></div>
       <div class="row">
@@ -136,7 +147,9 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="crypto.js"></script>
+  <script src="vergi-daireleri.js"></script>
   <script src="vault.js"></script>
+  <script src="vd-secici.js"></script>
   <script src="popup-ivd.js"></script>
   <script src="popup.js"></script>
 </body>

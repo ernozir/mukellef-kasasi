@@ -139,14 +139,14 @@ function renderPreview(box, opts) {
   const wrap = el("div", "tbl");
   const t = el("table");
   const hr = el("tr");
-  for (const c of [opts.rowLabel, "Durum", "Unvan / Ad Soyad", "VKN / TCKN", "Kullanıcı kodu", "Şifre", "Not", "Açıklama"]) hr.append(el("th", "", c));
+  for (const c of [opts.rowLabel, "Durum", "Unvan / Ad Soyad", "VKN / TCKN", "Kullanıcı kodu", "Şifre", "Vergi dairesi", "Not", "Açıklama"]) hr.append(el("th", "", c));
   t.append(hr);
   for (const r of plan) {
     const tr = el("tr", r.status);
     tr.append(el("td", "", r.n));
     const st = el("td"); st.append(el("span", "chip " + STATUS[r.status][1], STATUS[r.status][0])); tr.append(st);
     tr.append(el("td", "nm", r.item.name), el("td", "mono", r.item.vkn), el("td", "mono", maskUser(r.item.userid)),
-      el("td", "mono", r.item.sifre ? "••••••" : ""), el("td", "", r.item.note));
+      el("td", "mono", r.item.sifre ? "••••••" : ""), el("td", "", vdOzet(r.item)), el("td", "", r.item.note));
     const why = el("td", "why");
     for (const x of r.errors) why.append(el("span", "e", x));
     if (r.status === "update") why.append(el("span", "w", `Kasada var · farklı: ${r.diff.join(", ")}`));
@@ -190,6 +190,12 @@ function renderPreview(box, opts) {
   }
   box.append(card);
   card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// "Kozyatağı VD · İhtisas: Anadolu İhtisas VD"
+function vdOzet(item) {
+  const ad = (k) => VergiDaireleri.bul(k)?.ad || k;
+  return [item.vd && ad(item.vd), item.ihtisasVd && `İhtisas: ${ad(item.ihtisasVd)}`].filter(Boolean).join(" · ");
 }
 
 function renderDone(box, html) {

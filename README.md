@@ -60,7 +60,7 @@ Eklentiyi daha önce kurduysanız yeni sürüme geçerken kasadaki kayıtların�
 ![Bağlan ile giriş sayfasının doldurulması](docs/kullanim.png)
 
 1. İlk açılışta ana şifrenizi oluşturun (en az 8 karakter). **Ana şifreyi unutursanız kasa açılamaz; kurtarma yoktur.**
-2. **+ Ekle** ile mükellef ekleyin: unvan, VKN/TCKN (isteğe bağlı), kullanıcı kodu, şifre, not.
+2. **+ Ekle** ile mükellef ekleyin: unvan, VKN/TCKN (isteğe bağlı), kullanıcı kodu, şifre, not. İsterseniz **vergi dairesi** ve **ihtisas vergi dairesi** de seçin (ad, il ya da kodla aranır); İadem Nerede sorgusu bunları kullanır.
 3. Listeden **Bağlan**'a basın. Giriş sayfası yeni sekmede açılır, bilgiler dolar ve imleç güvenlik kodu alanına gelir.
 4. Güvenlik kodunu yazıp **Giriş Yap**'a basın.
 
@@ -71,7 +71,7 @@ Mükellefi arama kutusuna birkaç harf yazarak bulun ve **Enter**'a basın: ilk 
 ![Excel'den toplu aktarım önizlemesi](docs/aktarim.png)
 
 1. Eklentide sağ üstteki **⇅ Aktar** butonuna basın. Aktarım sayfası yeni sekmede açılır.
-2. **mukellef-sablonu.xlsx** şablonunu indirip doldurun. Sütunlar: **Unvan / Ad Soyad\***, VKN / TCKN, **Kullanıcı Kodu\***, **Şifre\***, Not. Hücreler *Metin* biçimindedir; baştaki sıfırlar kaybolmaz. Kendi Excel listenizi de kullanabilirsiniz: başlıkları bu şekilde yazmanız yeterli ("Ünvan", "Kullanıcı Adı", "Parola" gibi yakın başlıklar da tanınır). CSV (`;` ayırıcılı) da olur.
+2. **mukellef-sablonu.xlsx** şablonunu indirip doldurun. Sütunlar: **Unvan / Ad Soyad\***, VKN / TCKN, **Kullanıcı Kodu\***, **Şifre\***, Not, Vergi Dairesi, İhtisas Vergi Dairesi. Vergi dairesi sütunlarına kod (`034246`) ya da ad (`Kozyatağı`) yazılabilir; tanınmayan ya da aynı adlı birden çok daireye uyan değer uyarı verir ve boş bırakılır. Hücreler *Metin* biçimindedir; baştaki sıfırlar kaybolmaz. Kendi Excel listenizi de kullanabilirsiniz: başlıkları bu şekilde yazmanız yeterli ("Ünvan", "Kullanıcı Adı", "Parola" gibi yakın başlıklar da tanınır). CSV (`;` ayırıcılı) da olur.
 3. Dosyayı seçin ya da sürükleyip bırakın. Kasaya bir şey yazılmadan önce **önizleme** gelir:
    - **Yeni**: kasaya eklenecek.
    - **Güncellenecek**: aynı kullanıcı kodu kasada var ama bilgisi farklı. Yalnızca "güncelle" kutusunu işaretlerseniz dosyadaki bilgi yazılır.
@@ -112,6 +112,21 @@ Excel dosyası hiçbir yere gönderilmez ve harici kütüphane kullanılmadan ok
 
 **Düzeltme beyannameleri:** Aynı dönem için birden fazla beyanname verildiyse eklenti her sürümün PDF'indeki **Onay Zamanı**'nı okur ve en yenisini **Güncel** olarak işaretler. Liste açıldığında her dönemin yalnızca güncel sürümü seçili gelir; örneğin bir yılda 8 düzeltmeyle 20 KDV beyannamesi varsa ZIP'e 12 güncel beyanname girer. Önceki sürümleri tek tek ya da **Önceki sürümleri de seç** ile ekleyebilirsiniz (`…_onceki-1.pdf`). Bir PDF'te onay zamanı okunamazsa satır **Tahmini** olarak işaretlenir ve o dönemin tüm sürümleri ZIP'e eklenir; eklenti sessizce tahmin yapmaz.
 
+## İadem Nerede (KDV iadesi takibi)
+
+1. IVD sekmesindeyken eklenti simgesine basın ve **İadem Nerede**'yi seçin. Sayfa yeni sekmede açılır.
+2. **Vergi dairesi** kendiliğinden gelir: kasa açıksa mükellefin kaydından (**ihtisas VD doluysa o, boşsa normal VD**), değilse IVD'deki sicil kaydından (bağlı vergi daireleri: önce ihtisas, sonra merkez dairesi, faal olanlar önce; eski kayıtlar "eski" diye işaretlenir; ilk 5'i görünür, gerisi açılır). Bulunan dairede iade dönemi yoksa sicildeki diğer ihtisas ve merkez daireleriyle (eskiler dahil; ihtisas dairesi değişen mükellefin eski dosyaları eski dairede kalır) tek tıkla sorgulanabilir. Dilekçe ve PDF, takip numarasının ilk 6 hanesindeki daireyle (dosyanın kendi dairesi) istenir. Listeden başkasını da seçebilirsiniz; kasa açıksa **Kasaya kaydet** ile kayda yazılır.
+3. **Vergi türü** (varsayılan 0015 KDV; ad ya da kodla aranır) ve **Dönem** (**Tümü** ya da aralık; *Bu yıl*, *Geçen yıl*, *Son 3 ay*, *Son 2 yıl* kısayolları) seçip **Sorgula**'ya basın. GİB ekranında dönem dönem, dosya dosya tıklanan bilgiler tek tabloda toplanır: dönem, takip no, dilekçe tarihi, durum, kaç gündür sürdüğü, talep ve iade edilen tutar, aşama çubuğu. Üstte devam eden / tamamlanan / reddedilen sayıları, toplam talep ve en uzun bekleyen dosya.
+4. Satıra basınca ayrıntı açılır:
+   - **Aşama çizgisi** her aşamanın tarihiyle. Uğranmayan aşamalar "uğramadı" yazar; eksiklik yazısı gönderilen dosyada **MÜKELLEF** adımı görünür; reddedilen dosya kırmızı işaretlenir.
+   - **İşlem geçmişi** adımlar arası gün farkıyla; en uzun bekleme ve "Bilgi İsteme / Eksiklik" satırları vurgulu.
+   - **Süreler:** GİB'in verdiği süreler (dakikadan güne, GİB gibi yukarı yuvarlanır) ve dilekçeden son işleme toplam gün. Aradaki fark 30 günü aşarsa not düşülür.
+   - **Tutarlar:** dosyanın talep, iade edilen (reddiyat), bloke ve tenzil tutarları; dönemin beyan toplamı, dönemde talep edilen ve **talep edilmemiş** tutar. GİB tutarları döneme göre verir; eklenti iade dosya numarasındaki dilekçe tarihine bakarak tutarı ilgili dosyaya eşler.
+   - **İade talep dilekçesi:** mahsup dökümü (hangi tarihte hangi vergi borcuna ne kadar mahsup edildi) ve **Görüntüle / Dilekçe PDF'ini indir** (`IadeDilekce_<VKN>_<dönem>_<iade dosya no>.pdf`). Dilekçe ancak satır açılınca sorgulanır.
+5. **Excel'e aktar** tüm dosyaları tek `.xlsx` dosyasına yazar (tutarlar sayı biçiminde).
+
+İstekler sırayla ve kısa aralıklarla gider; ilerleme göstergesi ve **Durdur** düğmesi var. 10 dönem ve 15 dosya için yaklaşık 36 istek yapılır.
+
 ## Güvenlik
 
 - **Şifreleme:** Ana şifreden PBKDF2-SHA256 (600.000 tur) ile türetilen anahtar ve AES-256-GCM. Yalnızca tarayıcının yerleşik Web Crypto API'si kullanılır, harici kütüphane yoktur.
@@ -121,7 +136,7 @@ Excel dosyası hiçbir yere gönderilmez ve harici kütüphane kullanılmadan ok
 - **Eklenti internete veri göndermez.** Yalnızca iki GİB adresine erişebilir: `https://dijital.gib.gov.tr/*` (giriş sayfası) ve v1.2'den itibaren `https://intvrg.gib.gov.tr/*` (İnternet Vergi Dairesi). Excel aktarımı ve yedekleme için izin istenmez.
 - **Beyanname takibi (v1.2) için** `intvrg.gib.gov.tr` site izni ve `scripting` izni eklendi. IVD sayfasına kendiliğinden çalışan bir betik konmaz: `ivd.js` yalnızca siz popup'ı ya da beyanname sayfasını açtığınızda IVD sekmesine yüklenir.
 - IVD oturum anahtarı (adres çubuğundaki `token`) **IVD sekmesinden çıkmaz**: hiçbir yere yazılmaz, beyanname sayfası onu görmez. İstekler IVD sekmesindeki `ivd.js` üzerinden, sitenin kendi adresinden gider.
-- `ivd.js` yalnızca okuma yapar: oturumun kime ait olduğu (IVD'nin kendi açılışta yaptığı oturum bilgisi sorgusu; yanıttan yalnızca VKN/TCKN ve unvan alınır), beyanname listesi ve beyanname PDF'i. Beyanname gönderme, iptal gibi hiçbir işleme dokunmaz. Yönlendirme onayına ve IVD kartına eklenti değil, siz basarsınız.
+- `ivd.js` yalnızca okuma yapar: oturumun kime ait olduğu (IVD'nin kendi açılışta yaptığı oturum bilgisi sorgusu; yanıttan yalnızca VKN/TCKN ve unvan alınır), beyanname listesi ve beyanname PDF'i; v1.3'ten itibaren İadem Nerede ekranının sorguları, mükellefin bağlı vergi daireleri ve iade talep dilekçesinin görüntüsü/PDF'i. Beyanname gönderme, iptal, dilekçe verme gibi hiçbir işleme dokunmaz; yeni izin eklenmedi. Yönlendirme onayına ve IVD kartına eklenti değil, siz basarsınız.
 - PDF'ler sırayla ve kısa aralıklarla istenir. Okunan PDF'ler yalnızca sayfa açıkken bellekte tutulur.
 - **Harici kütüphane yoktur.** Şifreleme, Excel okuma ve dosya indirme tarayıcının yerleşik araçlarıyla yapılır; denetlenecek kodun tamamı bu depodadır.
 - Yedek almak için kilit açık olsa bile ana şifre yeniden sorulur. Yedek dosyası kendi rastgele tuzu ile PBKDF2-SHA256 (600.000 tur) + AES-256-GCM kullanır; dosya başlığı (tarih, kayıt sayısı, ayarlar) da doğrulanır.
@@ -217,6 +232,36 @@ sürümlerini indirmek: örneğin 2025'te 20 beyanname var, 8'i düzeltme; kulla
 
 Bu istemlerde dikkat ettiğimiz dört şey: **akışı adım adım anlatmak**, **kendi kaydettiğimiz gerçek veriyi vermek** (Claude tahmin etmek zorunda kalmasın), **amacı ve asıl derdi somut yazmak** (20 beyanname, 8 düzeltme, güncel 12) ve **kod yazmadan önce plan ve maket istemek**. Claude'un bulduğu bir ipucu (beyanname kimliğindeki zaman damgası) PDF'lerle karşılaştırınca onay anı değil oluşturma anı çıktı; bu yüzden onay zamanı tahmin edilmiyor, PDF'ten okunuyor.
 
+### Bölüm 4'te kullanılan istemler (v1.3)
+
+Bu bölümde de Claude'a İnternet Vergi Dairesi'ndeki **İadem Nerede** ekranının görüntülerini ve sayfanın tarayıcı kaydını verdik. İstemler sadeleştirilmiştir; mükellef adları, VKN'ler, tutarlar ve oturum bilgisi çıkarılmıştır. **Tarayıcı kaydını bir yapay zekâ aracına vermeden önce oturum bilgisini ve kişisel bilgileri çıkarın; kaydı kimseyle paylaşmayın.**
+
+```text
+1) Keşif ve amaç
+Mükellef Kasası'nın 4. bölümünü yapacağız: İadem Nerede. Ekranın görüntülerini ve
+sayfanın kaydını verdim. Bu ekranı nasıl etkin kullanabiliriz, nasıl bir yapı
+kurabiliriz? İnternet Vergi Dairesi açıldığında Beyannameler kutusunun altında bir de
+İadem Nerede kutusu olsun. İade dönemi birden fazla olabiliyor; tüm dönemleri gösteren
+bir yapı kuralım. Daha etkili ne sunabiliriz, araştıralım.
+
+2) Maket kararı
+A tablosu detaylı ama ilk bakışta karışık duruyor. B tablosu daha uygun.
+
+3) Vergi dairesi
+Mükellefin vergi dairesini ve varsa ihtisas vergi dairesini bilmek gerekiyor; kasadaki
+ekle/düzenle formuna bu alanları koyalım. İhtisas vergi dairesi varsa onu, yoksa normal
+vergi dairesini kullanalım.
+
+4) Gerçek deneme geri bildirimi
+- Dilekçe görüntüleme ve indirme çalıştı.
+- "Kasaya kaydet" belirgin değil; küçük bir düğme olsun.
+- Aralık seçiminde hızlı dönemler olsun: bu yıl, geçen yıl…
+- Vergi türü de vergi dairesi gibi aranabilsin.
+- "Red edildi" yerine "Reddedildi".
+```
+
+Bu istemlerde dikkat ettiğimiz şeyler: **ekranı ve kaydı göstermek**, **nerede görüneceğini söylemek**, **bilinen zorluğu yazmak** (birden çok iade dönemi) ve Claude'dan **aynısını değil, daha iyisini istemek**. Claude kodu önce uydurma verilerle test etti; gerçek denemeden sonra geri bildirimi kısa ve maddeli verdik.
+
 ## Dosyalar
 
 | Dosya | Görevi |
@@ -230,6 +275,11 @@ Bu istemlerde dikkat ettiğimiz dört şey: **akışı adım adım anlatmak**, *
 | `beyanname.html`, `beyanname.css`, `beyanname.js` | Beyanname sayfası: dönem, tür seçimi, liste, görüntüleme, seçilenleri indirme |
 | `popup-ivd.js` | Popup'ta IVD sekmesini tanır, `ivd.js`'i yükler, IVD işlemleri ekranını gösterir |
 | `ivd.js` | IVD sekmesinde çalışır: kimlik bilgisi, beyanname sorgusu ve PDF alma (token bu sekmeden çıkmaz) |
+| `iade.html`, `iade.css`, `iade.js` | İadem Nerede sayfası: vergi dairesi, sorgu, tablo, ayrıntı, dilekçe, Excel |
+| `iade-kural.js` | İade kuralları: dönem sıralama, durum, aşama çizgisi, gün ve süre hesapları, tutar eşleme, mahsup dökümü |
+| `vergi-daireleri.js` | Vergi dairesi listesi (860 daire; IVD'nin kendi listesinden) ve arama |
+| `vd-secici.js` | Ad, il ya da kodla aranan vergi dairesi seçici (kasa formu ve İadem Nerede) |
+| `xlsxwrite.js` | Kütüphanesiz tek sayfalık `.xlsx` yazıcı |
 | `beyanname-kural.js` | Dönem ve tür adları, gruplama, güncel sürüm seçimi, dosya adları, CSV |
 | `pdfmetin.js` | Kütüphanesiz PDF metin okuyucu: beyannamedeki "Onay Zamanı"nı bulur (GİB'in eski ve yeni PDF biçimleri) |
 | `zipwrite.js` | Kütüphanesiz ZIP yazıcı (CRC-32, Türkçe dosya adları) |
@@ -240,10 +290,11 @@ Bu istemlerde dikkat ettiğimiz dört şey: **akışı adım adım anlatmak**, *
 
 ## Sırada ne var?
 
-Beyanname takibi v1.2.0 ile eklendi. Sırada KDV iadesi takibi var.
+İadem Nerede (KDV iadesi takibi) v1.3.0 ile eklendi.
 
 ## Sürüm geçmişi
 
+- **1.3.0** — İadem Nerede: tüm iade dönemleri ve takip dosyaları tek tabloda, tarihli aşama çizgisi, işlem geçmişi, süreler, dosyaya eşlenen tutarlar, talep edilmemiş tutar, mahsup dökümü, iade talep dilekçesi PDF'i, Excel'e aktarım. Kasa kaydına vergi dairesi ve ihtisas vergi dairesi alanları (Excel şablonunda da). Yeni izin yok.
 - **1.2.0** — Beyanname takibi: IVD sekmesinde popup'ta IVD işlemleri, beyanname sayfası (dönem seçimi, tür seçim kutusu, görüntüleme ve indirme), düzeltme beyannamelerinde PDF'teki onay zamanına göre güncel sürüm, seçilenleri ZIP olarak indirme ve `ozet.csv`. Yeni izinler: `intvrg.gib.gov.tr` site izni, `scripting`.
 - **1.1.0** — Excel/CSV'den toplu aktarım (önizleme, doğrulama, yinelenen kayıt kontrolü), şifreli yedek alma ve başka bilgisayarda geri yükleme, daha sık liste satırları, kesilmeyen ⋮ menüsü, aramada Enter ile bağlanma, başlıkta yazılı **Aktar** ve **Kilitle** butonları, kodu ve şifreyi kopyalama, aynı kullanıcı kodunun iki kez eklenmesinin engellenmesi.
 - **1.0.0** — İlk sürüm.

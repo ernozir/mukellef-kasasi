@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>İadem Nerede — Mükellef Kasası</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="beyanname.css">
+  <link rel="stylesheet" href="iade.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <div class="brand">
+        <div class="logo iade">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="title">İadem Nerede</div>
+          <div class="subtitle">Mükellef Kasası · İnternet Vergi Dairesi</div>
+        </div>
+      </div>
+      <span class="chip" id="oturumCip"><span class="dot" id="oturumNokta"></span><span id="oturumMetin">IVD sekmesine bağlanılıyor…</span></span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="serit" class="strip hidden" role="alert">
+      <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+      <div><b id="seritBaslik"></b><span id="seritMetin"></span></div>
+      <span class="sp"></span>
+      <button type="button" id="seritBtn" class="btn ghost sm">Yeniden bağlan</button>
+    </div>
+
+    <form id="sorguForm" class="card" autocomplete="off">
+      <div class="ctl">
+        <label class="fld vdfld">Vergi dairesi
+          <div><input id="vd" maxlength="80" placeholder="Ad, il ya da kod yazın"></div>
+        </label>
+        <label class="fld vkodfld">Vergi türü
+          <div><input id="vergiKodu" maxlength="80" placeholder="Ad ya da kod yazın"></div>
+        </label>
+        <div class="fld">Dönem
+          <div class="seg" role="radiogroup">
+            <button type="button" id="donemTum" class="on" role="radio" aria-checked="true">Tümü</button>
+            <button type="button" id="donemAralik" role="radio" aria-checked="false">Aralık seç</button>
+          </div>
+        </div>
+        <label class="fld hidden" id="vknAlan">VKN / TCKN<input id="vkn" inputmode="numeric" maxlength="11" placeholder="10 veya 11 hane"></label>
+        <div class="sp"></div>
+        <button type="button" class="btn ghost" id="excelBtn" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 11 5 6m0-6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Excel'e aktar
+        </button>
+        <button class="btn primary" type="submit" id="sorgulaBtn">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sorgula
+        </button>
+      </div>
+      <div class="aralik hidden" id="aralikAlan">
+        <div class="fld">Başlangıç<div class="sel"><select id="basAy" aria-label="Başlangıç ayı"></select><select id="basYil" aria-label="Başlangıç yılı"></select></div></div>
+        <div class="dash">–</div>
+        <div class="fld">Bitiş<div class="sel"><select id="bitAy" aria-label="Bitiş ayı"></select><select id="bitYil" aria-label="Bitiş yılı"></select></div></div>
+        <div class="quick">
+          <button type="button" data-hizli="buYil">Bu yıl</button>
+          <button type="button" data-hizli="gecenYil">Geçen yıl</button>
+          <button type="button" data-hizli="son3">Son 3 ay</button>
+          <button type="button" data-hizli="son2Yil">Son 2 yıl</button>
+        </div>
+      </div>
+      <div class="vdnot" id="vdNot"></div>
+    </form>
+    <div id="hata" class="err" role="status"></div>
+    <div id="bilgiler" class="bilgiler"></div>
+
+    <section id="sonuc" class="hidden">
+      <div class="tiles" id="tiles"></div>
+      <div class="grp">
+        <div class="ghead tool">
+          <div class="filters" id="suzgec" role="tablist"></div>
+          <span class="sp"></span>
+          <div class="prog2" id="ilerleme"><span class="spin hidden" id="ilerSpin"></span><span id="ilerMetin"></span><span class="pb"><i id="ilerCubuk"></i></span>
+            <button type="button" id="durdurBtn" class="btn ghost sm hidden">Durdur</button></div>
+        </div>
+        <table class="iade">
+          <colgroup><col style="width:34px"><col style="width:96px"><col style="width:236px"><col style="width:100px"><col style="width:190px"><col style="width:78px"><col style="width:132px"><col style="width:132px"><col></colgroup>
+          <thead><tr><th></th><th>Dönem</th><th>İade takip no</th><th>Dilekçe</th><th>Durum</th><th>Geçen</th><th class="r">Talep ₺</th><th class="r">İade edilen ₺</th><th>Aşama</th></tr></thead>
+          <tbody id="govde"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="bos" class="card empty hidden"></div>
+
+    <div class="foot dikey">
+      <span>Yalnızca okuma: GİB "İadem Nerede" ekranının sorguları sırayla, kısa aralıklarla yapılır.</span>
+      <span>Süreler, GİB'in dakika cinsinden verdiği sürelerden güne yukarı yuvarlanarak gösterilir.</span>
+      <span id="kaynak"></span>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="crypto.js"></script>
+  <script src="vergi-daireleri.js"></script>
+  <script src="vault.js"></script>
+  <script src="vd-secici.js"></script>
+  <script src="zipwrite.js"></script>
+  <script src="xlsxwrite.js"></script>
+  <script src="iade-kural.js"></script>
+  <script src="iade.js"></script>
+</body>
+</html>

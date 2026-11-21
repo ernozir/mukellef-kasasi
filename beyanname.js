@@ -589,7 +589,7 @@ async function baglanIc({ sessiz = false } = {}) {
 // bağlı sayfa) bu sekmeye bağlanır ve kaldığı yerden devam eder.
 chrome.runtime.onMessage.addListener((msg, sender, cevap) => {
   if (sender.id !== chrome.runtime.id || !(sender.url || "").startsWith(chrome.runtime.getURL("popup.html"))) return;
-  if (msg?.tip !== "ivdHazir" || !Number.isInteger(msg.sekme)) return;
+  if (msg?.tip !== "ivdHazir" || (msg.sayfa && msg.sayfa !== "beyanname") || !Number.isInteger(msg.sekme)) return;
   if (baglanti === "tamam" && msg.sekme !== ivdSekme) return; // başka bir IVD sekmesiyle çalışıyor
   (async () => {
     const eski = ivdSekme;

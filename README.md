@@ -24,6 +24,12 @@ Mükelleflerin **Dijital Vergi Dairesi** kullanıcı kodu ve şifrelerini, sizin
 
 ▶️ **https://www.youtube.com/watch?v=SKAnJJIFzL8**
 
+**Bölüm 4:** v1.3 ile İadem Nerede: bütün KDV iade dönemleri ve dosyaları tek tabloda; tarihli aşamalar, gerçek süreler, dosyaya eşlenen tutarlar, mahsup dökümü, dilekçe PDF'i ve Excel. GİB "vergi dairesinde 7 gün" derken dilekçeden iadeye 415 gün geçmiş olabiliyor. Vergi dairesini kasaya yazmayı ve otomatik seçimi (ihtisas vergi dairesi varsa öncelikli) de anlatıyoruz.
+
+[![Vergide Yapay Zekâ #4: KDV İadem Nerede? Bütün dosyalar, gerçek süreler tek ekranda](docs/video4-kapak.png)](https://www.youtube.com/watch?v=pZypgVgU4d4)
+
+▶️ **https://www.youtube.com/watch?v=pZypgVgU4d4**
+
 ## Neden yapıldı?
 
 Bu depo, **Vergide Yapay Zekâ** video serisinin ilk üç bölümünün çıktısıdır; eklenti her bölümde yeni bir özellikle büyüyor. Serinin amacı, vergi alanında çalışanların yapay zekâyı daha etkin kullanması: işimizi kolaylaştıracak küçük araçları, kod yazmadan, yapay zekâya tarif ederek kendimiz üretebiliriz.
